@@ -87,14 +87,14 @@ function onWorker(e) {
       if (p) { const dr = (r.rating ?? 0) - p.r, dp = (r.potential ?? 0) - p.p; if (dr || dp) deltas.set(r.id, { dr, dp }); }
     }
     prevStats = new Map(m.rows.map((r) => [r.id, { r: r.rating ?? 0, p: r.potential ?? 0 }]));
-    rows = m.rows;
+    rows = m.rows; unemployed = !!m.unemployed;
     for (const r of rows) { r.gap = (r.potential ?? 0) - (r.rating ?? 0); const dl = deltas.get(r.id); r.chg = dl ? Math.abs(dl.dr) + Math.abs(dl.dp) : 0; }
     fillSelect('fRole', [...new Set(rows.map((r) => r.role))].filter(Boolean).sort());
     fillSelect('fNat', [...new Set(rows.map((r) => r.nat))].filter(Boolean).sort());
     setStatus('live', 'Canlı');
     $('meta').innerHTML = [
       m.manager && `<div>Menajer <b>${esc(m.manager)}</b></div>`,
-      m.myTeamName && `<div>Takım <b>${esc(m.myTeamName)}</b></div>`,
+      m.myTeamName ? `<div>Takım <b>${esc(m.myTeamName)}</b></div>` : m.unemployed && '<div>Takım <b>Kulüpsüz</b></div>',
       m.today && `<div>Oyun tarihi <b>${esc(m.today)}</b></div>`,
       saveInfo && `<div>Kayıt saati <b>${new Date(saveInfo.mtime).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })}</b></div>`,
       `<div>Okundu <b>${new Date().toLocaleTimeString('tr-TR')}</b></div>`,
@@ -114,7 +114,7 @@ function onWorker(e) {
   }
 }
 
-let saveInfo = null, forced = false;
+let saveInfo = null, forced = false, unemployed = false;
 
 function refresh() {
   if (loading) return;
@@ -242,6 +242,7 @@ function render() {
   const empty = rows.length && !view.length;
   $('empty').className = 'empty' + (empty ? ' show' : '');
   $('empty').textContent = curView === 'stars' ? 'Takip listeniz boş. Bir oyuncunun yanındaki ★ işaretine tıklayarak ekleyin.'
+    : curView === 'mine' && unemployed ? 'Şu an bir kulübün yok. Bir takımla anlaşınca kadron burada görünecek.'
     : curView === 'changed' ? 'Henüz değişen oyuncu yok. Oyunda ilerleyip kaydettikçe burada görünecek.' : 'Filtrelere uyan oyuncu bulunamadı.';
 }
 

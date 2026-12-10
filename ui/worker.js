@@ -73,7 +73,11 @@ onmessage = async (e) => {
       text = null;
       const career = json.career || json;
       const today = career.calendarDate || null;
-      const myTeam = career.userTeamId || (career.manager && career.manager.tenure && career.manager.tenure.teamId) || null;
+      // Kovulunca userTeamId bosaliyor ama manager.tenure eski takimi tutmaya devam ediyor.
+      const mgr = career.manager || {};
+      let myTeam = null;
+      if (typeof career.userTeamId === 'string') myTeam = career.userTeamId || null;
+      else if (!mgr.sacked && !mgr.outOfWorkSince) myTeam = (mgr.tenure && mgr.tenure.teamId) || null;
       clubs = new Map();
       const found = walk(json);
       players = new Map();
@@ -93,7 +97,7 @@ onmessage = async (e) => {
       postMessage({
         type: 'loaded', rows, today, myTeam,
         myTeamName: myTeam && clubs.get(myTeam) ? clubs.get(myTeam).name : null,
-        manager: career.manager && career.manager.name, game: json.game, ms: Math.round(performance.now() - t0)
+        manager: mgr.name, unemployed: !!mgr.name && !myTeam, game: json.game, ms: Math.round(performance.now() - t0)
       });
     } catch (err) {
       postMessage({ type: 'error', message: String(err && err.message || err) });
