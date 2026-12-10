@@ -28,6 +28,7 @@ const COLS = [
   { k: 'rating', t: 'Güç', num: true },
   { k: 'potential', t: 'Potansiyel' },
   { k: 'gap', t: 'Gelişim', num: true },
+  { k: 'value', t: 'Değer', num: true },
   { k: 'wage', t: 'Maaş/hf', num: true },
 ];
 const LABELS = {
@@ -252,6 +253,7 @@ function render() {
       <td class="num">${ovr(r.rating)}${d(dl && dl.dr)}</td>
       <td><div class="grow"><div class="track"><i class="p" style="width:${pot}%"></i><i class="r" style="width:${rat}%"></i></div><b style="color:${color(pot)}">${r.potential ?? ''}</b>${d(dl && dl.dp)}</div></td>
       <td class="num" style="color:${r.gap >= 20 ? 'var(--g1)' : r.gap >= 10 ? 'var(--text)' : 'var(--muted)'}">${r.gap > 0 ? '+' + r.gap : r.gap}</td>
+      <td class="num">${money(r.value)}</td>
       <td class="num">${money(r.wage)}</td></tr>`;
   }).join('');
   const pages = Math.max(1, Math.ceil(view.length / PAGE));
@@ -333,6 +335,8 @@ function renderDetail(id, p) {
       <div class="fact"><span>Boy</span><b>${r.height ? r.height + ' cm' : '–'}</b></div>
       <div class="fact"><span>Ayak</span><b>${r.foot === 'L' ? 'Sol' : r.foot === 'R' ? 'Sağ' : esc(r.foot || '–')}</b></div>
       <div class="fact"><span>Zayıf ayak</span><b style="color:var(--warn)">${wf}</b></div>
+      <div class="fact"><span>Değer</span><b>${money(r.value)}</b></div>
+      <div class="fact"><span>Sözleşme bitişi</span><b>${p.contractEnd ? esc(new Date(p.contractEnd).toLocaleDateString('tr-TR')) : '–'}</b></div>
       <div class="fact"><span>Maaş</span><b>${r.wage != null ? '€' + fmt(r.wage) + ' /hf' : '–'}</b>${r.wage != null ? `<small>yıllık ${money(r.wage * 52)}</small>` : ''}</div>
       <div class="fact"><span>Potansiyele ulaşma</span><b>${r.reach != null ? '%' + Math.round(r.reach * 100) : '–'}</b></div>
     </div></div>
