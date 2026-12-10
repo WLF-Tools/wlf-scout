@@ -7,6 +7,7 @@ const VIEWS = {
   wonder: ["Wonderkid'ler", '21 yaş ve altı, potansiyeli 75 ve üzeri'],
   mine: ['Takımım', 'Kendi kadronuz ve akademiniz'],
   acad: ['Akademiler', 'Tüm kulüplerin altyapı oyuncuları'],
+  free: ['Kulüpsüzler', 'Bonservissiz alınabilecek, kulübü olmayan oyuncular'],
   stars: ['Takip Listem', 'Yer imlerine eklediğiniz oyuncular'],
   changed: ['Gelişenler', 'Son kayıttan bu yana gücü veya potansiyeli değişenler'],
 };
@@ -187,16 +188,17 @@ function inView(r, v) {
     case 'wonder': return (r.age ?? 99) <= 21 && (r.potential ?? 0) >= 75;
     case 'mine': return r.mine;
     case 'acad': return r.acad;
+    case 'free': return r.free;
     case 'stars': return stars.has(r.id);
     case 'changed': return deltas.has(r.id);
     default: return true;
   }
 }
 function updateCounts() {
-  const c = { all: 0, wonder: 0, mine: 0, acad: 0, stars: 0, changed: 0 };
+  const c = { all: 0, wonder: 0, mine: 0, acad: 0, free: 0, stars: 0, changed: 0 };
   for (const r of rows) for (const k in c) if (inView(r, k)) c[k]++;
   $('cAll').textContent = fmt(c.all); $('cWonder').textContent = fmt(c.wonder); $('cMine').textContent = fmt(c.mine);
-  $('cAcad').textContent = fmt(c.acad); $('cStars').textContent = fmt(c.stars); $('cChanged').textContent = c.changed ? fmt(c.changed) : '';
+  $('cAcad').textContent = fmt(c.acad); $('cFree').textContent = fmt(c.free); $('cStars').textContent = fmt(c.stars); $('cChanged').textContent = c.changed ? fmt(c.changed) : '';
 }
 
 // ---------- liste ----------
@@ -263,6 +265,7 @@ function render() {
   $('empty').className = 'empty' + (empty ? ' show' : '');
   $('empty').textContent = curView === 'stars' ? 'Takip listeniz boş. Bir oyuncunun yanındaki ★ işaretine tıklayarak ekleyin.'
     : curView === 'mine' && unemployed ? 'Şu an bir kulübün yok. Bir takımla anlaşınca kadron burada görünecek.'
+    : curView === 'free' ? 'Şu an kulüpsüz oyuncu yok.'
     : curView === 'changed' ? 'Henüz değişen oyuncu yok. Oyunda ilerleyip kaydettikçe burada görünecek.' : 'Filtrelere uyan oyuncu bulunamadı.';
 }
 
