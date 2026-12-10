@@ -1,44 +1,41 @@
 # WLF Scout
 
-**World League Football** için canlı scout uygulaması. Kariyer kaydınızı okuyarak tüm oyuncuların güç, potansiyel ve yeteneklerini gösterir. Oyunda her kayıt yaptığınızda birkaç saniye içinde kendini günceller.
+World League Football kariyer kaydını okuyup oyuncuların güç, potansiyel ve yetenek değerlerini listeleyen küçük bir Windows uygulaması. Oyunda kayıt yaptıkça liste kendini yeniler.
 
-> Resmi olmayan, hayran yapımı bir araçtır. World League Football veya geliştiricisiyle bir bağlantısı yoktur.
-> Kayıt dosyanızı **yalnızca okur**, hiçbir şeyi değiştirmez. İnternete veri göndermez.
+Resmi bir araç değil, oyunun geliştiricisiyle bir ilgisi yok. Kayıt dosyasını sadece okur, hiçbir şey yazmaz ve internete bir şey göndermez.
 
-## Özellikler
+## Neler var
 
-- **Canlı takip:** `career.wlf` dosyası değiştiğinde liste otomatik yenilenir
-- **Keşfet:** isim / kulüp arama, mevki sekmeleri, yaş, güç, potansiyel, maaş, rol ve uyruk filtreleri
-- **Wonderkid'ler:** 21 yaş ve altı, potansiyeli 75+ oyuncular
-- **Takımım** ve **Akademiler** görünümleri
-- **Takip listesi:** oyuncuları yer imlerine ekleyin
-- **Gelişenler:** son kayda göre gücü / potansiyeli değişen oyuncular
-- **Oyuncu kartı:** güç ve potansiyel göstergeleri, radar grafiği, 24 yetenek, boy, ayak, zayıf ayak, maaş
+- Oyuncu / kulüp arama, mevkiye göre sekmeler; yaş, güç, potansiyel, maaş, rol ve uyruk filtreleri
+- Wonderkid listesi (21 yaş ve altı, potansiyel 75 ve üstü)
+- Kendi takımın ve tüm kulüplerin akademileri
+- Takip listesi
+- Son kayıttan beri gücü ya da potansiyeli değişen oyuncular
+- Oyuncu kartı: radar grafiği, 24 yetenek, boy, ayak, zayıf ayak, maaş
 
-## Kurulum
+## İndirme
 
-[Releases](../../releases) sayfasından:
+[Releases](../../releases) sayfasında iki dosya var:
 
-- **`WLF-Scout-Setup-x.y.z.exe`**: Kurulum. Yönetici izni istemez, Başlat menüsüne ve masaüstüne kısayol ekler.
-- **`WLF-Scout-Portable-x.y.z.zip`**: Kurulumsuz sürüm. Zip'i çıkarın, `WLF Scout.exe` dosyasını çalıştırın.
+- `WLF-Scout-Setup-x.y.z.exe` kurulum dosyası. Yönetici izni istemez, Başlat menüsüne ve masaüstüne kısayol ekler.
+- `WLF-Scout-Portable-x.y.z.zip` kurulumsuz sürüm. Zip'i bir klasöre çıkarıp `WLF Scout.exe`'yi açman yeterli.
 
-Gereksinim: Windows 10/11 x64 ve Microsoft Edge WebView2 (Windows 11'de hazır gelir).
+Windows 10/11 (64 bit) ve WebView2 gerekiyor. WebView2 Windows 11'de zaten yüklü geliyor.
 
-Windows "bilgisayarınızı korudu" uyarısı verirse **Ek bilgi → Yine de çalıştır** deyin (uygulama imzalı değildir).
+Uygulama imzalı olmadığı için Windows "bilgisayarınızı korudu" diyebilir. "Ek bilgi" ve ardından "Yine de çalıştır" ile açılır.
 
-## Nasıl çalışır?
+## Nasıl çalışıyor
 
-Oyun kariyer kaydını `%APPDATA%\World League Football\cloud\career.wlf` dosyasına gzip ile sıkıştırılmış JSON olarak yazar. WLF Scout bu dosyayı paylaşımlı salt-okunur modda açar, bir arka plan işçisinde çözer ve oyuncu nesnelerini (güç, potansiyel, mevki içeren nesneler) bularak listeler.
+Oyun kariyeri `%APPDATA%\World League Football\cloud\career.wlf` dosyasına gzip'lenmiş JSON olarak kaydediyor. Uygulama bu dosyayı salt okunur açıyor, arka planda çözüyor ve içindeki oyuncuları listeliyor.
 
-- `Program.cs`: Win32 pencere + WebView2 sunucusu (`/info`, `/save` ve `ui/` dosyaları)
-- `ui/`: arayüz (`index.html`, `style.css`, `app.js`, `worker.js`). Kurulum klasöründe düz dosya olarak durur, düzenlenebilir.
+`Program.cs` pencereyi ve WebView2'yi açıyor, kayıt dosyasını arayüze veriyor. Arayüz `ui/` klasöründe (`index.html`, `style.css`, `app.js`, `worker.js`). Bu dosyalar kurulum klasörüne de düz olarak kopyalanıyor, istersen orada değiştirebilirsin.
 
 ## Derleme
 
-Gerekenler: .NET 8 SDK, NSIS (`makensis`), Python 3. Linux'ta da Windows için derlenir.
+.NET 8 SDK, NSIS (`makensis`) ve Python 3 lazım. Linux'tan da Windows için derlenebiliyor.
 
 ```bash
 ./build.sh
 ```
 
-Çıktılar `dist/` klasörüne yazılır.
+Çıktılar `dist/` klasörüne düşüyor.

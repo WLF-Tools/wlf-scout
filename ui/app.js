@@ -60,7 +60,7 @@ fetch('worker.js').then((r) => r.text()).then((src) => {
 // ---------- yardımcılar ----------
 function color(v) {
   if (v == null) return '#5b6678';
-  if (v >= 85) return '#2fe39a'; if (v >= 75) return '#8be05a'; if (v >= 65) return '#d8d04a';
+  if (v >= 85) return '#4cb86a'; if (v >= 75) return '#8be05a'; if (v >= 65) return '#d8d04a';
   if (v >= 50) return '#f2a53c'; return '#ff6b6b';
 }
 function ovr(v) { return v == null ? '' : `<span class="ovr" style="background:${color(v)}1f;color:${color(v)}">${v}</span>`; }
@@ -207,9 +207,9 @@ function render() {
     const dl = deltas.get(r.id);
     const d = (v) => v ? `<span class="delta ${v > 0 ? 'up' : 'down'}">${v > 0 ? '+' : ''}${v}</span>` : '';
     const rat = r.rating ?? 0, pot = r.potential ?? 0;
-    return `<tr data-id="${esc(r.id)}" class="${r.mine ? 'mine' : ''} ${selected === r.id ? 'sel' : ''}" style="animation-delay:${Math.min(i, 25) * 12}ms">
+    return `<tr data-id="${esc(r.id)}" class="${r.mine ? 'mine' : ''} ${selected === r.id ? 'sel' : ''}">
       <td><span class="bm ${stars.has(r.id) ? 'on' : ''}" data-bm="${esc(r.id)}" title="Takip listesine ekle">★</span></td>
-      <td><div class="who"><div class="av" style="background:linear-gradient(135deg, ${color(pot)}, ${color(rat)})">${esc(initials(r.name))}</div>
+      <td><div class="who"><div class="av" style="background:${color(pot)}">${esc(initials(r.name))}</div>
         <div><div class="n">${esc(r.name)}${r.acad ? '<span class="tag">AKADEMİ</span>' : ''}</div><div class="c">${esc(r.club || 'Kulüpsüz')}</div></div></div></td>
       <td class="num">${r.age ?? '–'}</td>
       <td><span class="pos ${posCls(r.pos)}">${esc(r.role || r.pos)}</span></td>
@@ -235,7 +235,7 @@ function closeDetail() { selected = null; $('detail').classList.remove('open'); 
 function ring(v, label) {
   const c = 2 * Math.PI * 26, p = Math.max(0, Math.min(100, v ?? 0)) / 100;
   return `<div class="ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" stroke="#ffffff14" stroke-width="6"/>
-    <circle cx="32" cy="32" r="26" stroke="${color(v)}" stroke-width="6" stroke-dasharray="${c * p} ${c}" transform="rotate(-90 32 32)" style="filter:drop-shadow(0 0 6px ${color(v)}88)"/>
+    <circle cx="32" cy="32" r="26" stroke="${color(v)}" stroke-width="6" stroke-dasharray="${c * p} ${c}" transform="rotate(-90 32 32)"/>
     <text x="32" y="38" text-anchor="middle" fill="#e9eef5" stroke="none" font-size="18" font-weight="800">${v ?? '–'}</text></svg><div class="lbl">${label}</div></div>`;
 }
 
@@ -254,8 +254,7 @@ function radar(all, gk) {
     const [x, y] = pt(i, R + 22);
     return `<text x="${x}" y="${y}" text-anchor="middle" fill="#8592a6" stroke="none" font-size="11">${l}</text><text x="${x}" y="${y + 13}" text-anchor="middle" fill="${color(v)}" stroke="none" font-size="12" font-weight="700">${v}</text>`;
   }).join('');
-  return `<svg viewBox="0 0 300 260"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2fe39a"/><stop offset="1" stop-color="#28c7f0"/></linearGradient></defs>
-    ${grid}${spokes}<polygon points="${shape}" fill="url(#rg)" fill-opacity=".25" stroke="url(#rg)" stroke-width="2"/>
+  return `<svg viewBox="0 0 300 260">${grid}${spokes}<polygon points="${shape}" fill="#4cb86a" fill-opacity=".2" stroke="#4cb86a" stroke-width="2"/>
     ${axes.map(([, v], i) => { const [x, y] = pt(i, (R * v) / 100); return `<circle cx="${x}" cy="${y}" r="3" fill="#e9eef5" stroke="none"/>`; }).join('')}${labels}</svg>`;
 }
 
@@ -290,7 +289,7 @@ function renderDetail(id, p) {
       <h2 class="dname">${esc(p.name)}</h2>
       <div class="dsub"><span class="pos ${posCls(r.pos)}">${esc(r.role || r.pos || '')}</span> &nbsp;${esc(r.club || 'Kulüpsüz')} · ${esc(r.nat || '')}</div>
       <div class="rings">${ring(p.rating, 'Güç')}${ring(p.potential, 'Potansiyel')}
-        <div class="ring"><svg viewBox="0 0 64 64"><text x="32" y="40" text-anchor="middle" fill="${gap > 0 ? '#2fe39a' : '#8592a6'}" stroke="none" font-size="22" font-weight="800">${gap > 0 ? '+' : ''}${gap}</text></svg><div class="lbl">Gelişim</div></div></div>
+        <div class="ring"><svg viewBox="0 0 64 64"><text x="32" y="40" text-anchor="middle" fill="${gap > 0 ? '#4cb86a' : '#8592a6'}" stroke="none" font-size="22" font-weight="800">${gap > 0 ? '+' : ''}${gap}</text></svg><div class="lbl">Gelişim</div></div></div>
     </div>
     ${Object.keys(all).length ? `<div class="dsec"><h3>Profil</h3><div class="radar">${radar(all, gk)}</div></div>` : ''}
     <div class="dsec"><h3>Bilgiler</h3><div class="facts">
