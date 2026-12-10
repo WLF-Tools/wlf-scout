@@ -40,6 +40,8 @@ Oyun kariyeri `%APPDATA%\World League Football\cloud\career.wlf` dosyasına gzip
 
 Çıktılar `dist/` klasörüne düşüyor.
 
+GitHub'da da derleniyor: `vX.Y.Z` etiketi gönderilince Actions derleyip taslak bir release açıyor. Etiketin `WLFScout.csproj` içindeki sürümle aynı olması gerekiyor.
+
 ## Lisans
 
 MIT. Ayrıntılar `LICENSE` dosyasında.

@@ -1,0 +1,56 @@
+name: Derleme
+
+# Elle çalıştırıldığında sadece derler ve dosyaları "Artifacts" olarak saklar.
+# vX.Y.Z etiketi gönderildiğinde ayrıca taslak bir release açar; notları
+# kontrol edip GitHub'dan "Publish" ile yayınlamak gerekir.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: NSIS kur
+        run: choco install nsis -y --no-progress
+
+      - name: Etiket ile sürüm aynı mı
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        run: |
+          VERSION=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' WLFScout.csproj)
+          if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
+            echo "Etiket $GITHUB_REF_NAME ama WLFScout.csproj sürümü $VERSION" >&2
+            exit 1
+          fi
+
+      - name: Derle
+        shell: bash
+        run: |
+          export PATH="/c/Program Files (x86)/NSIS:$PATH"
+          ./build.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wlf-scout
+          path: dist/*
+
+      - name: Taslak release aç
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag \
+            --title "WLF Scout ${GITHUB_REF_NAME#v}" \
+            --notes "Bu sürümün notlarını yazıp yayınlayın."
