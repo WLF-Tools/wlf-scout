@@ -4,3 +4,5 @@ out/
 dist/
 files_install.nsh
 files_uninstall.nsh
+*.zip
+*.exe
