@@ -3,7 +3,7 @@ Unicode true
 
 !define APPNAME "WLF Scout"
 !ifndef VERSION
-  !define VERSION "1.1.3"
+  !define VERSION "1.1.4"
 !endif
 !define EXENAME "WLF Scout.exe"
 !define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\WLFScout"
