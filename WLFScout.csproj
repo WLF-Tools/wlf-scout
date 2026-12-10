@@ -13,7 +13,7 @@
     <RootNamespace>WLFScout</RootNamespace>
     <ApplicationIcon>icon.ico</ApplicationIcon>
     <Product>WLF Scout</Product>
-    <Version>1.1.5</Version>
+    <Version>1.1.6</Version>
     <SatelliteResourceLanguages>tr;en</SatelliteResourceLanguages>
   </PropertyGroup>
 
