@@ -139,6 +139,7 @@ aside.open { width: 400px; }
 .fact { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
 .fact span { display: block; font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
 .fact b { font-size: 14px; }
+.fact small { display: block; font-size: 11px; color: var(--muted); }
 .attr { display: grid; grid-template-columns: 1fr 30px 110px; gap: 10px; align-items: center; padding: 3px 0; font-size: 13px; }
 .attr b { text-align: right; }
 .bar { height: 5px; background: #222a36; border-radius: 5px; overflow: hidden; }

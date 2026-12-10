@@ -11,6 +11,14 @@ const VIEWS = {
   changed: ['Gelişenler', 'Son kayıttan bu yana gücü veya potansiyeli değişenler'],
 };
 const POS_TR = { GK: 'KL', DF: 'DF', MF: 'OS', FW: 'FV' };
+// Oyunun rol kodlari FM'deki Turkce kisaltmalarla gosterilir. Sira, filtre ve siralamada kullanilir.
+const ROLE_TR = {
+  GK: 'KL', DC: 'STP', CB: 'STP', DR: 'SĞB', DL: 'SLB', WBR: 'SĞKB', WBL: 'SLKB', DM: 'MDO',
+  MC: 'MO', CM: 'MO', MR: 'SĞO', RM: 'SĞO', ML: 'SLO', LM: 'SLO', AMC: 'MOO', AM: 'MOO',
+  AMR: 'SĞK', RW: 'SĞK', AML: 'SLK', LW: 'SLK', ST: 'SNT',
+};
+const ROLE_ORDER = ['KL', 'STP', 'SĞB', 'SLB', 'SĞKB', 'SLKB', 'MDO', 'MO', 'SĞO', 'SLO', 'MOO', 'SĞK', 'SLK', 'SNT'];
+function roleIdx(r) { const i = ROLE_ORDER.indexOf(r); return i < 0 ? ROLE_ORDER.length : i; }
 const COLS = [
   { k: 'bm', t: '', w: 34 },
   { k: 'name', t: 'Oyuncu' },
@@ -20,7 +28,7 @@ const COLS = [
   { k: 'rating', t: 'Güç', num: true },
   { k: 'potential', t: 'Potansiyel' },
   { k: 'gap', t: 'Gelişim', num: true },
-  { k: 'wage', t: 'Maaş', num: true },
+  { k: 'wage', t: 'Maaş/hf', num: true },
 ];
 const LABELS = {
   pace: 'Hız', accel: 'Hızlanma', stamina: 'Dayanıklılık', strength: 'Güç', aerial: 'Hava Topu', agility: 'Çeviklik', jumping: 'Zıplama',
@@ -65,6 +73,14 @@ function color(v) {
 }
 function ovr(v) { return v == null ? '' : `<span class="ovr" style="background:${color(v)}1f;color:${color(v)}">${v}</span>`; }
 function fmt(n) { return n == null ? '–' : n.toLocaleString('tr-TR'); }
+// Kayittaki maaslar haftalik euro. FM'deki gibi 10 binden sonrasi B (bin), milyondan sonrasi M.
+function money(n) {
+  if (n == null) return '–';
+  const a = Math.abs(n), f = (v, d) => v.toLocaleString('tr-TR', { maximumFractionDigits: d });
+  if (a >= 1e6) return '€' + f(n / 1e6, a >= 1e7 ? 1 : 2) + 'M';
+  if (a >= 1e4) return '€' + f(n / 1e3, 1) + 'B';
+  return '€' + f(n, 0);
+}
 function esc(s) { return String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function fold(s) { return String(s || '').toLocaleLowerCase('tr-TR'); }
 function initials(n) { const p = String(n || '?').trim().split(/\s+/); return ((p[0] || '')[0] + ((p.length > 1 ? p[p.length - 1] : '')[0] || '')).toUpperCase(); }
@@ -88,8 +104,9 @@ function onWorker(e) {
     }
     prevStats = new Map(m.rows.map((r) => [r.id, { r: r.rating ?? 0, p: r.potential ?? 0 }]));
     rows = m.rows; unemployed = !!m.unemployed;
+    for (const r of rows) r.role = ROLE_TR[r.role] || r.role;
     for (const r of rows) { r.gap = (r.potential ?? 0) - (r.rating ?? 0); const dl = deltas.get(r.id); r.chg = dl ? Math.abs(dl.dr) + Math.abs(dl.dp) : 0; }
-    fillSelect('fRole', [...new Set(rows.map((r) => r.role))].filter(Boolean).sort());
+    fillSelect('fRole', [...new Set(rows.map((r) => r.role))].filter(Boolean).sort((a, b) => roleIdx(a) - roleIdx(b) || a.localeCompare(b, 'tr')));
     fillSelect('fNat', [...new Set(rows.map((r) => r.nat))].filter(Boolean).sort());
     setStatus('live', 'Canlı');
     $('meta').innerHTML = [
@@ -197,6 +214,7 @@ function apply(resetPage = true) {
   view.sort((a, b) => {
     const x = k === 'bm' ? +stars.has(a.id) : a[k], y = k === 'bm' ? +stars.has(b.id) : b[k];
     if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
+    if (k === 'role') return (roleIdx(x) - roleIdx(y) || x.localeCompare(y, 'tr')) * d;
     return (typeof x === 'string' ? x.localeCompare(y, 'tr') : x - y) * d;
   });
   if (resetPage) { page = 0; $('tablewrap').scrollTop = 0; }
@@ -234,7 +252,7 @@ function render() {
       <td class="num">${ovr(r.rating)}${d(dl && dl.dr)}</td>
       <td><div class="grow"><div class="track"><i class="p" style="width:${pot}%"></i><i class="r" style="width:${rat}%"></i></div><b style="color:${color(pot)}">${r.potential ?? ''}</b>${d(dl && dl.dp)}</div></td>
       <td class="num" style="color:${r.gap >= 20 ? 'var(--g1)' : r.gap >= 10 ? 'var(--text)' : 'var(--muted)'}">${r.gap > 0 ? '+' + r.gap : r.gap}</td>
-      <td class="num">${fmt(r.wage)}</td></tr>`;
+      <td class="num">${money(r.wage)}</td></tr>`;
   }).join('');
   const pages = Math.max(1, Math.ceil(view.length / PAGE));
   $('count').textContent = `${fmt(view.length)} oyuncu`;
@@ -315,7 +333,7 @@ function renderDetail(id, p) {
       <div class="fact"><span>Boy</span><b>${r.height ? r.height + ' cm' : '–'}</b></div>
       <div class="fact"><span>Ayak</span><b>${r.foot === 'L' ? 'Sol' : r.foot === 'R' ? 'Sağ' : esc(r.foot || '–')}</b></div>
       <div class="fact"><span>Zayıf ayak</span><b style="color:var(--warn)">${wf}</b></div>
-      <div class="fact"><span>Maaş</span><b>${fmt(r.wage)}</b></div>
+      <div class="fact"><span>Maaş</span><b>${r.wage != null ? '€' + fmt(r.wage) + ' /hf' : '–'}</b>${r.wage != null ? `<small>yıllık ${money(r.wage * 52)}</small>` : ''}</div>
       <div class="fact"><span>Potansiyele ulaşma</span><b>${r.reach != null ? '%' + Math.round(r.reach * 100) : '–'}</b></div>
     </div></div>
     ${groups || '<div class="dsec"><div class="dsub">Bu oyuncu için ayrıntılı yetenek verisi yok.</div></div>'}
