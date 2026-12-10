@@ -39,3 +39,7 @@ Oyun kariyeri `%APPDATA%\World League Football\cloud\career.wlf` dosyasına gzip
 ```
 
 Çıktılar `dist/` klasörüne düşüyor.
+
+## Lisans
+
+MIT. Ayrıntılar `LICENSE` dosyasında.
