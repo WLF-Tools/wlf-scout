@@ -84,7 +84,9 @@ namespace WLFScout
             try
             {
                 string p = Path.Combine(AppContext.BaseDirectory, "icon.ico");
-                return Native.LoadImageW(IntPtr.Zero, p, 1, 0, 0, 0x10 | 0x40);
+                if (File.Exists(p)) return Native.LoadImageW(IntPtr.Zero, p, 1, 0, 0, 0x10 | 0x40);
+                // Portable tek exe: simge exe'nin icinden alinir.
+                return Native.ExtractIconW(IntPtr.Zero, Environment.ProcessPath, 0);
             }
             catch { return IntPtr.Zero; }
         }
@@ -261,18 +263,35 @@ namespace WLFScout
         }
 
         // Arayuz dosyalari kurulum klasorundeki "ui" klasorunden okunur.
+        // Klasor yoksa (portable tek exe) exe'nin icine gomulu kopyalari kullanilir.
         static readonly string UiDir = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "ui"));
+
+        static byte[] ReadUiFile(string rel)
+        {
+            if (Directory.Exists(UiDir))
+            {
+                string full = Path.GetFullPath(Path.Combine(UiDir, rel));
+                if (!full.StartsWith(UiDir + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) || !File.Exists(full))
+                    return null;
+                return File.ReadAllBytes(full);
+            }
+            using var s = typeof(Program).Assembly.GetManifestResourceStream("ui/" + rel.Replace('\\', '/'));
+            if (s == null) return null;
+            using var mem = new MemoryStream();
+            s.CopyTo(mem);
+            return mem.ToArray();
+        }
 
         static void ServeStatic(CoreWebView2WebResourceRequestedEventArgs e, string path)
         {
             string rel = path == "/" ? "index.html" : Uri.UnescapeDataString(path.TrimStart('/'));
-            string full = Path.GetFullPath(Path.Combine(UiDir, rel));
-            if (!full.StartsWith(UiDir + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) || !File.Exists(full))
+            byte[] body = ReadUiFile(rel);
+            if (body == null)
             {
                 Respond(e, 404, Encoding.UTF8.GetBytes("not found"), "text/plain");
                 return;
             }
-            string type = Path.GetExtension(full).ToLowerInvariant() switch
+            string type = Path.GetExtension(rel).ToLowerInvariant() switch
             {
                 ".html" => "text/html; charset=utf-8",
                 ".css" => "text/css; charset=utf-8",
@@ -284,7 +303,7 @@ namespace WLFScout
                 ".woff2" => "font/woff2",
                 _ => "application/octet-stream",
             };
-            Respond(e, 200, File.ReadAllBytes(full), type);
+            Respond(e, 200, body, type);
         }
 
         static IntPtr WndProc(IntPtr h, uint msg, IntPtr wParam, IntPtr lParam)
@@ -387,6 +406,7 @@ namespace WLFScout
         [DllImport("user32.dll")] public static extern uint GetDpiForSystem();
         [DllImport("gdi32.dll")] public static extern IntPtr CreateSolidBrush(uint color);
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr GetModuleHandleW(string name);
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr ExtractIconW(IntPtr inst, string file, int index);
         [DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int value, int size);
     }
 }

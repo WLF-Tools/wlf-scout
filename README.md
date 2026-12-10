@@ -18,7 +18,7 @@ Resmi bir araç değil, oyunun geliştiricisiyle bir ilgisi yok. Kayıt dosyası
 [Releases](../../releases) sayfasında iki dosya var:
 
 - `WLF-Scout-Setup-x.y.z.exe` kurulum dosyası. Yönetici izni istemez, Başlat menüsüne ve masaüstüne kısayol ekler.
-- `WLF-Scout-Portable-x.y.z.zip` kurulumsuz sürüm. Zip'i bir klasöre çıkarıp `WLF Scout.exe`'yi açman yeterli.
+- `WLF-Scout-Portable-x.y.z.exe` kurulumsuz sürüm. Tek bir dosya, indirip açman yeterli.
 
 Windows 10/11 (64 bit) ve WebView2 gerekiyor. WebView2 Windows 11'de zaten yüklü geliyor.
 
@@ -26,9 +26,9 @@ Uygulama imzalı olmadığı için Windows "bilgisayarınızı korudu" diyebilir
 
 ## Nasıl çalışıyor
 
-Oyun kariyeri `%APPDATA%\World League Football\cloud\career.wlf` dosyasına gzip'lenmiş JSON olarak kaydediyor. Uygulama bu dosyayı salt okunur açıyor, arka planda çözüyor ve içindeki oyuncuları listeliyor.
+Oyun kariyeri oynarken `%APPDATA%\World League Football\IndexedDB` altındaki kendi veritabanına, ara sıra da `cloud\career.wlf` dosyasına kaydediyor. Uygulama ikisinden hangisi yeniyse onu salt okunur açıyor, arka planda çözüyor ve içindeki oyuncuları listeliyor.
 
-`Program.cs` pencereyi ve WebView2'yi açıyor, kayıt dosyasını arayüze veriyor. Arayüz `ui/` klasöründe (`index.html`, `style.css`, `app.js`, `worker.js`). Bu dosyalar kurulum klasörüne de düz olarak kopyalanıyor, istersen orada değiştirebilirsin.
+`Program.cs` pencereyi ve WebView2'yi açıyor, kayıt dosyasını arayüze veriyor. Arayüz `ui/` klasöründe (`index.html`, `style.css`, `app.js`, `worker.js`). Kurulum sürümünde bu dosyalar kurulum klasörüne de düz olarak kopyalanıyor, istersen orada değiştirebilirsin. Portable sürümde exe'nin içine gömülü.
 
 ## Derleme
 

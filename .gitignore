@@ -1,6 +1,7 @@
 bin/
 obj/
 out/
+out-single/
 dist/
 files_install.nsh
 files_uninstall.nsh
