@@ -63,14 +63,15 @@ onmessage = async (e) => {
       const buf = msg.buf;
       const u8 = new Uint8Array(buf);
       let text;
-      if (u8[0] === 0x1f && u8[1] === 0x8b) {
-        text = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+      const fmt = msg.format === 'deflate-raw' ? 'deflate-raw' : (u8[0] === 0x1f && u8[1] === 0x8b) ? 'gzip' : null;
+      if (fmt) {
+        text = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream(fmt))).text();
       } else {
         text = new TextDecoder().decode(u8);
       }
       const json = JSON.parse(text);
       text = null;
-      const career = json.career || {};
+      const career = json.career || json;
       const today = career.calendarDate || null;
       const myTeam = career.userTeamId || (career.manager && career.manager.tenure && career.manager.tenure.teamId) || null;
       clubs = new Map();

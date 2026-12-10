@@ -80,7 +80,7 @@ function splash(text) { $('splashText').textContent = text; }
 function onWorker(e) {
   const m = e.data;
   if (m.type === 'loaded') {
-    loading = false;
+    setLoading(false);
     deltas = new Map();
     if (prevStats.size) for (const r of m.rows) {
       const p = prevStats.get(r.id);
@@ -96,20 +96,36 @@ function onWorker(e) {
       m.manager && `<div>Menajer <b>${esc(m.manager)}</b></div>`,
       m.myTeamName && `<div>Takım <b>${esc(m.myTeamName)}</b></div>`,
       m.today && `<div>Oyun tarihi <b>${esc(m.today)}</b></div>`,
-      `<div>Güncellendi <b>${new Date().toLocaleTimeString('tr-TR')}</b></div>`,
+      saveInfo && `<div>Kayıt saati <b>${new Date(saveInfo.mtime).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' })}</b></div>`,
+      `<div>Okundu <b>${new Date().toLocaleTimeString('tr-TR')}</b></div>`,
     ].filter(Boolean).join('');
     updateCounts();
     apply(false);
     if (selected) openDetail(selected);
     if (firstLoad) { firstLoad = false; $('splash').classList.add('hide'); }
-    else toast(`Yeni kayıt yüklendi · ${deltas.size} oyuncu değişti`);
+    else toast(forced && !deltas.size ? 'Kayıt yeniden okundu, değişiklik yok' : `Yeni kayıt yüklendi · ${deltas.size} oyuncu değişti`);
+    forced = false;
   } else if (m.type === 'error') {
-    loading = false; lastMtime = null;
+    setLoading(false); lastMtime = null; forced = false;
     setStatus('err', 'Okunamadı, tekrar denenecek');
     if (firstLoad) splash('Kayıt okunamadı, tekrar deneniyor… (' + m.message + ')');
   } else if (m.type === 'detail') {
     renderDetail(m.id, m.player);
   }
+}
+
+let saveInfo = null, forced = false;
+
+function refresh() {
+  if (loading) return;
+  forced = true; lastMtime = null;
+  poll();
+}
+
+function setLoading(on) {
+  loading = on;
+  $('btnRefresh').disabled = on;
+  $('btnRefresh').classList.toggle('spin', on);
 }
 
 async function poll() {
@@ -122,7 +138,7 @@ async function poll() {
     }
     if (info.mtime !== lastMtime && !loading) {
       if (lastMtime !== null && Date.now() - info.mtime < 1500) return; // oyun hâlâ yazıyor olabilir
-      lastMtime = info.mtime; loading = true;
+      lastMtime = info.mtime; saveInfo = info; setLoading(true);
       setStatus('busy', 'Kayıt okunuyor…');
       if (firstLoad) splash(`Kariyer kaydı okunuyor… (${(info.size / 1048576).toFixed(1)} MB)`);
       try {
@@ -130,9 +146,10 @@ async function poll() {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const buf = await res.arrayBuffer();
         if (firstLoad) splash('Oyuncular analiz ediliyor…');
-        worker.postMessage({ type: 'load', buf }, [buf]);
+        const format = (res.headers.get('content-type') || '').includes('deflate-raw') ? 'deflate-raw' : '';
+        worker.postMessage({ type: 'load', buf, format }, [buf]);
       } catch (err) {
-        loading = false; lastMtime = null;
+        setLoading(false); lastMtime = null; forced = false;
         setStatus('err', 'Okunamadı, tekrar denenecek');
       }
     }
@@ -322,6 +339,7 @@ $('posSeg').addEventListener('click', (e) => {
   for (const x of $('posSeg').children) x.classList.toggle('on', x === b);
   curPos = b.dataset.pos; apply();
 });
+$('btnRefresh').onclick = refresh;
 $('btnAdv').onclick = () => { $('adv').classList.toggle('open'); $('btnAdv').classList.toggle('on'); };
 $('thead').addEventListener('click', (e) => {
   const th = e.target.closest('th'); if (!th) return;

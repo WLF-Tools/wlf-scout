@@ -25,9 +25,14 @@ namespace WLFScout
         static CoreWebView2 core;
         static UiContext ui;
 
-        static readonly string SavePath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "World League Football", "cloud", "career.wlf");
+        static readonly string GameDir = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "World League Football");
+        static readonly string SavePath = Path.Combine(GameDir, "cloud", "career.wlf");
+        // Oyun 1.4'ten beri kariyeri oynarken kendi IndexedDB'sine yaziyor, career.wlf ise
+        // ancak cikista guncelleniyor. Ikisinden hangisi yeniyse o okunur.
+        static readonly string BlobDir = Path.Combine(GameDir, "IndexedDB", "wlf_game_0.indexeddb.blob");
+        static readonly byte[] BlobMarker = Encoding.ASCII.GetBytes("wlfRawDeflateUtf8");
+        static readonly byte[] BlobData = { (byte)'"', 4, (byte)'d', (byte)'a', (byte)'t', (byte)'a', (byte)'B' };
 
         [STAThread]
         static int Main()
@@ -143,26 +148,19 @@ namespace WLFScout
                 {
                     case "/info":
                         string json;
-                        var fi = new FileInfo(SavePath);
-                        if (fi.Exists)
+                        var fi = await Task.Run(LatestSave);
+                        if (fi != null)
                         {
                             long ms = new DateTimeOffset(fi.LastWriteTimeUtc).ToUnixTimeMilliseconds();
-                            json = "{\"exists\":true,\"mtime\":" + ms + ",\"size\":" + fi.Length + "}";
+                            string src = fi.FullName == SavePath ? "file" : "db";
+                            json = "{\"exists\":true,\"mtime\":" + ms + ",\"size\":" + fi.Length + ",\"source\":\"" + src + "\"}";
                         }
                         else json = "{\"exists\":false}";
                         Respond(e, 200, Encoding.UTF8.GetBytes(json), "application/json");
                         break;
                     case "/save":
-                        // Oyun dosyayi acik tutuyor olabilir: paylasimli modda, salt okunur ac.
-                        byte[] data = await Task.Run(() =>
-                        {
-                            using var fs = new FileStream(SavePath, FileMode.Open, FileAccess.Read,
-                                FileShare.ReadWrite | FileShare.Delete);
-                            using var mem = new MemoryStream();
-                            fs.CopyTo(mem);
-                            return mem.ToArray();
-                        });
-                        Respond(e, 200, data, "application/octet-stream");
+                        var (data, type) = await Task.Run(ReadSave);
+                        Respond(e, 200, data, type);
                         break;
                     default:
                         ServeStatic(e, path);
@@ -177,6 +175,82 @@ namespace WLFScout
             {
                 deferral.Complete();
             }
+        }
+
+        // career.wlf ile oyunun veritabanindaki en yeni kariyer kaydindan yenisini dondurur.
+        static FileInfo LatestSave()
+        {
+            FileInfo best = null;
+            var file = new FileInfo(SavePath);
+            if (file.Exists) best = file;
+            if (!Directory.Exists(BlobDir)) return best;
+            FileInfo[] blobs;
+            try { blobs = new DirectoryInfo(BlobDir).GetFiles("*", SearchOption.AllDirectories); }
+            catch { return best; }
+            Array.Sort(blobs, (a, b) => b.LastWriteTimeUtc.CompareTo(a.LastWriteTimeUtc));
+            foreach (var b in blobs)
+            {
+                if (best != null && b.LastWriteTimeUtc <= best.LastWriteTimeUtc) break;
+                if (b.Length < 1 << 20) continue;
+                if (IsCareerBlob(b.FullName)) return b;
+            }
+            return best;
+        }
+
+        static FileStream OpenShared(string path) =>
+            new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+
+        static bool IsCareerBlob(string path)
+        {
+            try
+            {
+                using var fs = OpenShared(path);
+                var head = new byte[64];
+                int n = fs.Read(head, 0, head.Length);
+                return IndexOf(head, n, BlobMarker, 0) >= 0;
+            }
+            catch { return false; }
+        }
+
+        static int IndexOf(byte[] hay, int len, byte[] needle, int from)
+        {
+            for (int i = from; i <= len - needle.Length; i++)
+            {
+                int j = 0;
+                while (j < needle.Length && hay[i + j] == needle[j]) j++;
+                if (j == needle.Length) return i;
+            }
+            return -1;
+        }
+
+        // career.wlf gzip olarak, veritabani kaydi ise icindeki ham deflate verisi olarak gonderilir.
+        static (byte[], string) ReadSave()
+        {
+            var fi = LatestSave() ?? throw new FileNotFoundException("Kayit bulunamadi");
+            byte[] all;
+            using (var fs = OpenShared(fi.FullName))
+            using (var mem = new MemoryStream())
+            {
+                fs.CopyTo(mem);
+                all = mem.ToArray();
+            }
+            if (fi.FullName == SavePath) return (all, "application/octet-stream");
+
+            int at = IndexOf(all, Math.Min(all.Length, 256), BlobData, 0);
+            if (at < 0) throw new InvalidDataException("Kayit bicimi taninmadi");
+            int pos = at + BlobData.Length;
+            long size = 0;
+            for (int shift = 0; ; shift += 7)
+            {
+                byte b = all[pos++];
+                size |= (long)(b & 0x7f) << shift;
+                if (b < 0x80) break;
+                if (shift > 28) throw new InvalidDataException("Kayit bicimi taninmadi");
+            }
+            if (size <= 0 || pos + size > all.Length) throw new InvalidDataException("Kayit eksik");
+            var data = new byte[size];
+            Buffer.BlockCopy(all, pos, data, 0, (int)size);
+            return (data, "application/x-deflate-raw");
         }
 
         static void Respond(CoreWebView2WebResourceRequestedEventArgs e, int code, byte[] body, string type)
