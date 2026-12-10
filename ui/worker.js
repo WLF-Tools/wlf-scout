@@ -50,6 +50,16 @@ function ageOf(p, today) {
   return null;
 }
 
+// Oyunun pazarlik kodundaki istenen bonservis: satisa istekli kulup degerin 0.95 katini,
+// gelecek vaat eden genc listelenmis oyuncu icin 1.08 katini ister; pazarlikta +-%5 oynar.
+function askingFee(p) {
+  if (typeof p.value !== 'number') return null;
+  const pot = p.potential ?? p.rating, kind = p.story && p.story.kind;
+  const young = p.age <= 23 && pot >= p.rating + 6 && (p.contractYears ?? 2) >= 2 && kind !== 'dispute';
+  const story = kind === 'dispute' ? 0.8 : kind === 'loanLove' ? 0.85 : 1;
+  return Math.round(p.value * (young ? 1.08 : 0.95) * story);
+}
+
 function clubIdOf(p, ctx) {
   for (const k of ['clubId', 'teamId', 'club', 'team']) if (typeof p[k] === 'string' && p[k].startsWith('c_')) return p[k];
   return ctx;
@@ -91,7 +101,10 @@ onmessage = async (e) => {
           club: c ? c.name : (acad ? 'Akademi' : ''), clubId: cid || '', nat: p.nationality || p.country || '',
           rating: num(p.rating), potential: num(p.potential), wage: num(p.wage), value: num(p.value ?? p.marketValue),
           foot: p.foot || '', weakFoot: num(p.weakFoot), height: num(p.heightCm), reach: num(p.reach),
-          clubShort: c ? (c.shortName || '') : '', acad: !!acad, free: !cid && !acad, mine: !!(myTeam && cid === myTeam)
+          clubShort: c ? (c.shortName || '') : '', acad: !!acad, free: !cid && !acad, mine: !!(myTeam && cid === myTeam),
+          listed: p.isTransferListed === true, loanListed: p.isLoanListed === true && p.isTransferListed !== true,
+          asking: p.isTransferListed === true ? askingFee(p) : null,
+          clause: p.releaseClause && typeof p.releaseClause.fee === 'number' ? p.releaseClause.fee : null
         });
       }
       postMessage({

@@ -8,6 +8,8 @@ const VIEWS = {
   mine: ['Takımım', 'Kendi kadronuz ve akademiniz'],
   acad: ['Akademiler', 'Tüm kulüplerin altyapı oyuncuları'],
   free: ['Kulüpsüzler', 'Bonservissiz alınabilecek, kulübü olmayan oyuncular'],
+  listed: ['Satılık', 'Kulübünün transfer listesine koyduğu oyuncular. İstenen bonservis tahminidir.'],
+  loan: ['Kiralık', 'Kulübünün kiralık listesine koyduğu oyuncular'],
   stars: ['Takip Listem', 'Yer imlerine eklediğiniz oyuncular'],
   changed: ['Gelişenler', 'Son kayıttan bu yana gücü veya potansiyeli değişenler'],
 };
@@ -32,6 +34,11 @@ const COLS = [
   { k: 'value', t: 'Değer', num: true },
   { k: 'wage', t: 'Maaş/hf', num: true },
 ];
+function curCols() {
+  if (curView !== 'listed') return COLS;
+  const i = COLS.findIndex((c) => c.k === 'value');
+  return [...COLS.slice(0, i), { k: 'asking', t: 'İstenen', num: true }, ...COLS.slice(i)];
+}
 const LABELS = {
   pace: 'Hız', accel: 'Hızlanma', stamina: 'Dayanıklılık', strength: 'Güç', aerial: 'Hava Topu', agility: 'Çeviklik', jumping: 'Zıplama',
   passing: 'Pas', crossing: 'Orta', dribbling: 'Dripling', technique: 'Teknik', firstTouch: 'İlk Kontrol', finishing: 'Bitiricilik',
@@ -189,16 +196,19 @@ function inView(r, v) {
     case 'mine': return r.mine;
     case 'acad': return r.acad;
     case 'free': return r.free;
+    case 'listed': return r.listed;
+    case 'loan': return r.loanListed;
     case 'stars': return stars.has(r.id);
     case 'changed': return deltas.has(r.id);
     default: return true;
   }
 }
 function updateCounts() {
-  const c = { all: 0, wonder: 0, mine: 0, acad: 0, free: 0, stars: 0, changed: 0 };
+  const c = { all: 0, wonder: 0, mine: 0, acad: 0, free: 0, listed: 0, loan: 0, stars: 0, changed: 0 };
   for (const r of rows) for (const k in c) if (inView(r, k)) c[k]++;
   $('cAll').textContent = fmt(c.all); $('cWonder').textContent = fmt(c.wonder); $('cMine').textContent = fmt(c.mine);
-  $('cAcad').textContent = fmt(c.acad); $('cFree').textContent = fmt(c.free); $('cStars').textContent = fmt(c.stars); $('cChanged').textContent = c.changed ? fmt(c.changed) : '';
+  $('cAcad').textContent = fmt(c.acad); $('cFree').textContent = fmt(c.free);
+  $('cListed').textContent = fmt(c.listed); $('cLoan').textContent = fmt(c.loan); $('cStars').textContent = fmt(c.stars); $('cChanged').textContent = c.changed ? fmt(c.changed) : '';
 }
 
 // ---------- liste ----------
@@ -239,7 +249,7 @@ function renderStats() {
 }
 
 function render() {
-  $('thead').innerHTML = COLS.map((c) => `<th data-k="${c.k}" class="${c.num ? 'num' : ''} ${sortKey === c.k ? 'sorted' : ''}" ${c.w ? `style="width:${c.w}px"` : ''}>${c.t}${sortKey === c.k ? (sortDir < 0 ? ' ↓' : ' ↑') : ''}</th>`).join('');
+  $('thead').innerHTML = curCols().map((c) => `<th data-k="${c.k}" class="${c.num ? 'num' : ''} ${sortKey === c.k ? 'sorted' : ''}" ${c.w ? `style="width:${c.w}px"` : ''}>${c.t}${sortKey === c.k ? (sortDir < 0 ? ' ↓' : ' ↑') : ''}</th>`).join('');
   const slice = view.slice(page * PAGE, page * PAGE + PAGE);
   $('tbody').innerHTML = slice.map((r, i) => {
     const dl = deltas.get(r.id);
@@ -248,13 +258,14 @@ function render() {
     return `<tr data-id="${esc(r.id)}" class="${r.mine ? 'mine' : ''} ${selected === r.id ? 'sel' : ''}">
       <td><span class="bm ${stars.has(r.id) ? 'on' : ''}" data-bm="${esc(r.id)}" title="Takip listesine ekle">★</span></td>
       <td><div class="who"><div class="av" style="background:${color(pot)}">${esc(initials(r.name))}</div>
-        <div><div class="n">${esc(r.name)}${r.acad ? '<span class="tag">AKADEMİ</span>' : ''}</div><div class="c">${esc(r.club || 'Kulüpsüz')}</div></div></div></td>
+        <div><div class="n">${esc(r.name)}${r.acad ? '<span class="tag">AKADEMİ</span>' : ''}${r.listed ? '<span class="tag sale">SATILIK</span>' : r.loanListed ? '<span class="tag loan">KİRALIK</span>' : ''}</div><div class="c">${esc(r.club || 'Kulüpsüz')}</div></div></div></td>
       <td class="num">${r.age ?? '–'}</td>
       <td><span class="pos ${posCls(r.pos)}">${esc(r.role || r.pos)}</span></td>
       <td>${esc(r.nat)}</td>
       <td class="num">${ovr(r.rating)}${d(dl && dl.dr)}</td>
       <td><div class="grow"><div class="track"><i class="p" style="width:${pot}%"></i><i class="r" style="width:${rat}%"></i></div><b style="color:${color(pot)}">${r.potential ?? ''}</b>${d(dl && dl.dp)}</div></td>
       <td class="num" style="color:${r.gap >= 20 ? 'var(--g1)' : r.gap >= 10 ? 'var(--text)' : 'var(--muted)'}">${r.gap > 0 ? '+' + r.gap : r.gap}</td>
+      ${curView === 'listed' ? `<td class="num">~${money(r.asking)}</td>` : ''}
       <td class="num">${money(r.value)}</td>
       <td class="num">${money(r.wage)}</td></tr>`;
   }).join('');
@@ -266,6 +277,8 @@ function render() {
   $('empty').textContent = curView === 'stars' ? 'Takip listeniz boş. Bir oyuncunun yanındaki ★ işaretine tıklayarak ekleyin.'
     : curView === 'mine' && unemployed ? 'Şu an bir kulübün yok. Bir takımla anlaşınca kadron burada görünecek.'
     : curView === 'free' ? 'Şu an kulüpsüz oyuncu yok.'
+    : curView === 'listed' ? 'Şu an transfer listesinde oyuncu yok.'
+    : curView === 'loan' ? 'Şu an kiralık listesinde oyuncu yok. Bir kulüp oyuncusunu kiralığa çıkarınca burada görünecek.'
     : curView === 'changed' ? 'Henüz değişen oyuncu yok. Oyunda ilerleyip kaydettikçe burada görünecek.' : 'Filtrelere uyan oyuncu bulunamadı.';
 }
 
@@ -339,6 +352,8 @@ function renderDetail(id, p) {
       <div class="fact"><span>Ayak</span><b>${r.foot === 'L' ? 'Sol' : r.foot === 'R' ? 'Sağ' : esc(r.foot || '–')}</b></div>
       <div class="fact"><span>Zayıf ayak</span><b style="color:var(--warn)">${wf}</b></div>
       <div class="fact"><span>Değer</span><b>${money(r.value)}</b></div>
+      ${r.listed ? `<div class="fact"><span>İstenen bonservis</span><b>~${money(r.asking)}</b><small>tahmini, pazarlıkta ±%5</small></div>` : ''}
+      ${r.clause != null ? `<div class="fact"><span>Serbest kalma bedeli</span><b>${money(r.clause)}</b></div>` : ''}
       <div class="fact"><span>Sözleşme bitişi</span><b>${p.contractEnd ? esc(new Date(p.contractEnd).toLocaleDateString('tr-TR')) : '–'}</b></div>
       <div class="fact"><span>Maaş</span><b>${r.wage != null ? '€' + fmt(r.wage) + ' /hf' : '–'}</b>${r.wage != null ? `<small>yıllık ${money(r.wage * 52)}</small>` : ''}</div>
       <div class="fact"><span>Potansiyele ulaşma</span><b>${r.reach != null ? '%' + Math.round(r.reach * 100) : '–'}</b></div>
@@ -358,6 +373,7 @@ $('nav').addEventListener('click', (e) => {
   curView = b.dataset.view;
   $('viewTitle').textContent = VIEWS[curView][0]; $('viewSub').textContent = VIEWS[curView][1];
   if (curView === 'changed') { sortKey = 'chg'; sortDir = -1; }
+  else if (sortKey === 'asking' && curView !== 'listed') { sortKey = 'potential'; sortDir = -1; }
   apply();
 });
 $('posSeg').addEventListener('click', (e) => {
