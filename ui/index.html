@@ -14,7 +14,7 @@
   </div>
   <div class="splash-title">WLF <span>SCOUT</span></div>
   <div class="splash-bar"><i></i></div>
-  <div class="splash-text" id="splashText">Kariyer kaydı aranıyor…</div>
+  <div class="splash-text" id="splashText" data-i18n="splash.searching">Kariyer kaydı aranıyor…</div>
 </div>
 
 <div class="app">
@@ -24,19 +24,19 @@
       <div>WLF <span>SCOUT</span></div>
     </div>
     <div class="nav" id="nav">
-      <button data-view="all" class="on"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>Keşfet<em id="cAll"></em></button>
-      <button data-view="wonder"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>Wonderkid'ler<em id="cWonder"></em></button>
-      <button data-view="mine"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Takımım<em id="cMine"></em></button>
-      <button data-view="acad"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>Akademiler<em id="cAcad"></em></button>
-      <button data-view="free"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/><path d="M17 3l4 4M21 3l-4 4"/></svg>Kulüpsüzler<em id="cFree"></em></button>
-      <button data-view="listed"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>Satılık<em id="cListed"></em></button>
-      <button data-view="loan"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4"/><path d="M20 12a8 8 0 0 1-14 5.3"/><path d="M6 21v-4h4"/></svg>Kiralık<em id="cLoan"></em></button>
-      <button data-view="stars"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Takip Listem<em id="cStars"></em></button>
-      <button data-view="changed"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Gelişenler<em id="cChanged"></em></button>
+      <button data-view="all" class="on" data-i18n="nav.all"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>Keşfet<em id="cAll"></em></button>
+      <button data-view="wonder" data-i18n="nav.wonder"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>Wonderkid'ler<em id="cWonder"></em></button>
+      <button data-view="mine" data-i18n="nav.mine"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Takımım<em id="cMine"></em></button>
+      <button data-view="acad" data-i18n="nav.acad"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>Akademiler<em id="cAcad"></em></button>
+      <button data-view="free" data-i18n="nav.free"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/><path d="M17 3l4 4M21 3l-4 4"/></svg>Kulüpsüzler<em id="cFree"></em></button>
+      <button data-view="listed" data-i18n="nav.listed"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>Satılık<em id="cListed"></em></button>
+      <button data-view="loan" data-i18n="nav.loan"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4"/><path d="M20 12a8 8 0 0 1-14 5.3"/><path d="M6 21v-4h4"/></svg>Kiralık<em id="cLoan"></em></button>
+      <button data-view="stars" data-i18n="nav.stars"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Takip Listem<em id="cStars"></em></button>
+      <button data-view="changed" data-i18n="nav.changed"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Gelişenler<em id="cChanged"></em></button>
     </div>
     <div class="live">
-      <div class="live-row"><span class="pulse" id="dot"></span><b id="statusText">Bağlanıyor…</b>
-        <button class="ghost refresh" id="btnRefresh" title="Kaydı yeniden oku"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>Yenile</button></div>
+      <div class="live-row"><span class="pulse" id="dot"></span><b id="statusText" data-i18n="status.connecting">Bağlanıyor…</b>
+        <button class="ghost refresh" id="btnRefresh" data-i18n="refresh" data-i18n-title="refresh.title"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>Yenile</button></div>
       <div class="live-meta" id="meta"></div>
     </div>
   </nav>
@@ -45,29 +45,30 @@
     <div class="top">
       <div class="search">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>
-        <input id="fName" placeholder="Oyuncu, kulüp ara…" autocomplete="off">
+        <input id="fName" data-i18n-ph="search" placeholder="Oyuncu, kulüp ara…" autocomplete="off">
       </div>
       <div class="seg" id="posSeg">
-        <button data-pos="" class="on">Tümü</button>
-        <button data-pos="GK">Kaleci</button>
-        <button data-pos="DF">Defans</button>
-        <button data-pos="MF">Orta Saha</button>
-        <button data-pos="FW">Forvet</button>
+        <button data-pos="" class="on" data-i18n="pos.all">Tümü</button>
+        <button data-pos="GK" data-i18n="pos.GK">Kaleci</button>
+        <button data-pos="DF" data-i18n="pos.DF">Defans</button>
+        <button data-pos="MF" data-i18n="pos.MF">Orta Saha</button>
+        <button data-pos="FW" data-i18n="pos.FW">Forvet</button>
       </div>
-      <button class="ghost" id="btnAdv"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filtreler</button>
+      <button class="ghost" id="btnAdv" data-i18n="filters"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filtreler</button>
+      <div class="seg lang" id="langSeg"><button data-lang="tr">TR</button><button data-lang="en">EN</button></div>
     </div>
     <div class="adv" id="adv">
-      <div class="f"><label>Yaş</label><div class="pair"><input id="fAgeMin" type="number" placeholder="min"><input id="fAgeMax" type="number" placeholder="max"></div></div>
-      <div class="f"><label>Min güç</label><input id="fRat" type="number" placeholder="0"></div>
-      <div class="f"><label>Min potansiyel</label><input id="fPot" type="number" placeholder="0"></div>
-      <div class="f"><label>Max maaş (€/hf)</label><input id="fWage" type="number" placeholder="∞"></div>
-      <div class="f"><label>Mevki rolü</label><select id="fRole"><option value="">Hepsi</option></select></div>
-      <div class="f"><label>Uyruk</label><select id="fNat"><option value="">Hepsi</option></select></div>
-      <button class="ghost" id="btnReset">Sıfırla</button>
+      <div class="f"><label data-i18n="f.age">Yaş</label><div class="pair"><input id="fAgeMin" type="number" placeholder="min"><input id="fAgeMax" type="number" placeholder="max"></div></div>
+      <div class="f"><label data-i18n="f.rating">Min güç</label><input id="fRat" type="number" placeholder="0"></div>
+      <div class="f"><label data-i18n="f.potential">Min potansiyel</label><input id="fPot" type="number" placeholder="0"></div>
+      <div class="f"><label data-i18n="f.wage">Max maaş (€/hf)</label><input id="fWage" type="number" placeholder="∞"></div>
+      <div class="f"><label data-i18n="f.role">Mevki rolü</label><select id="fRole"><option value="">Hepsi</option></select></div>
+      <div class="f"><label data-i18n="f.nat">Uyruk</label><select id="fNat"><option value="">Hepsi</option></select></div>
+      <button class="ghost" id="btnReset" data-i18n="f.reset">Sıfırla</button>
     </div>
 
     <div class="headline">
-      <div><h1 id="viewTitle">Keşfet</h1><div class="sub" id="viewSub">Dünyadaki tüm oyuncular</div></div>
+      <div><h1 id="viewTitle" data-i18n="nav.all">Keşfet</h1><div class="sub" id="viewSub" data-i18n="sub.all">Dünyadaki tüm oyuncular</div></div>
       <div class="stats" id="stats"></div>
     </div>
 
@@ -88,6 +89,7 @@
 </div>
 
 <div id="toast"></div>
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

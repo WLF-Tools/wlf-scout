@@ -17,6 +17,7 @@ namespace WLFScout
     {
         const string Host = "https://wlf-scout.local/";
         const string ClassName = "WLFScoutWindow";
+        static readonly bool Tr = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "tr";
         const uint WM_APP_RUN = Native.WM_APP + 1;
 
         static IntPtr hwnd;
@@ -103,8 +104,8 @@ namespace WLFScout
             catch (WebView2RuntimeNotFoundException)
             {
                 int r = Native.MessageBoxW(hwnd,
-                    "Bu uygulama için Microsoft Edge WebView2 bileşeni gerekiyor.\n\n" +
-                    "İndirme sayfası açılsın mı? Kurduktan sonra WLF Scout'u tekrar açın.",
+                    Tr ? "Bu uygulama için Microsoft Edge WebView2 bileşeni gerekiyor.\n\nİndirme sayfası açılsın mı? Kurduktan sonra WLF Scout'u tekrar açın."
+                       : "This app needs the Microsoft Edge WebView2 runtime.\n\nOpen the download page? Start WLF Scout again after installing it.",
                     "WLF Scout", 0x4 | 0x40);
                 if (r == 6)
                     Process.Start(new ProcessStartInfo("https://developer.microsoft.com/microsoft-edge/webview2/") { UseShellExecute = true });
@@ -113,7 +114,7 @@ namespace WLFScout
             }
             catch (Exception ex)
             {
-                Native.MessageBoxW(hwnd, "Uygulama başlatılamadı:\n" + ex.Message, "WLF Scout", 0x10);
+                Native.MessageBoxW(hwnd, (Tr ? "Uygulama başlatılamadı:\n" : "The app could not start:\n") + ex.Message, "WLF Scout", 0x10);
                 Native.DestroyWindow(hwnd);
                 return;
             }

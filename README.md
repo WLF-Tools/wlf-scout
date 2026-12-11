@@ -12,6 +12,7 @@ Resmi bir araç değil, oyunun geliştiricisiyle bir ilgisi yok. Kayıt dosyası
 - Takip listesi
 - Son kayıttan beri gücü ya da potansiyeli değişen oyuncular
 - Oyuncu kartı: radar grafiği, 24 yetenek, boy, ayak, zayıf ayak, maaş
+- Türkçe ve İngilizce arayüz. Dil Windows'un diline göre seçilir, üstteki TR / EN düğmesiyle değiştirilebilir.
 
 ## İndirme
 

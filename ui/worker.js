@@ -98,7 +98,7 @@ onmessage = async (e) => {
         const c = cid ? clubs.get(cid) : null;
         rows.push({
           id, name: p.name, age: ageOf(p, today), pos: p.position || '', role: p.role || p.position || '',
-          club: c ? c.name : (acad ? 'Akademi' : ''), clubId: cid || '', nat: p.nationality || p.country || '',
+          club: c ? c.name : '', clubId: cid || '', nat: p.nationality || p.country || '',
           rating: num(p.rating), potential: num(p.potential), wage: num(p.wage), value: num(p.value ?? p.marketValue),
           foot: p.foot || '', weakFoot: num(p.weakFoot), height: num(p.heightCm), reach: num(p.reach),
           clubShort: c ? (c.shortName || '') : '', acad: !!acad, free: !cid && !acad, mine: !!(myTeam && cid === myTeam),
